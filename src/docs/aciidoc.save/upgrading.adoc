@@ -1,0 +1,12 @@
+= Upgrading Existing Installers From Previous Versions
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+This section lists changes in new versions of IzPack that might affect your installation files and customizations.
+
+== See Also
+* xref:index.adoc[Index]
+* xref:upgrading-4x-to-5.adoc[Upgrading Existing Installers from IzPack 4.x to 5.0]

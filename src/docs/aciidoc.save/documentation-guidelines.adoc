@@ -1,0 +1,30 @@
+= Documentation Guidelines
+
+== Overview
+This project uses AsciiDoc for documentation. All documentation is located in `src/docs/asciidoc`.
+
+== How to add new pages
+1. Create a new `.adoc` file in `src/docs/asciidoc`.
+2. Use the provided template (`src/docs/asciidoc/template.adoc`).
+
+== Referencing Code
+To include source code, use the `include::` macro:
+[source,asciidoc]
+----
+include::{projectdir}/path/to/source/File.java[tag=snippet]
+----
+Ensure you use tags in your Java code:
+[source,java]
+----
+// tag::snippet[]
+// code here
+// end::snippet[]
+----
+
+== Building
+Run the following command to build the documentation:
+[source,bash]
+----
+./mvnw generate-resources
+----
+The output will be available in `target/generated-docs`.

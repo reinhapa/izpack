@@ -1,0 +1,30 @@
+= Compiling the Installation Description
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+The compiler reads the installation description (`install.xml`) and uses the information to find and transform the artifacts into the runnable installer. The compiler can be invoked from the command line, by Maven or by Ant.
+
+=== Command line
+
+The compiler can be run directly from the command line using the standalone compiler jar:
+
+[source,bash]
+----
+java -jar izpack-standalone-compiler-x.y.z.jar install.xml -b . -o myinstaller.jar -k standard
+----
+
+=== Ant
+
+The compiler ships with an Ant task (`izpack-ant`) which can be integrated into an Ant `build.xml`.
+
+=== Maven
+
+Release 5.0 of IzPack introduces the `izpack-maven-plugin`, which can be bound to the Maven build lifecycle. See the `izpack-maven-plugin` module documentation for the current plugin parameters.
+
+== See Also
+* xref:index.adoc[Index]
+* xref:installation-file.adoc[Installation File]
+* xref:writing-installation-descriptions.adoc[Writing Installation Descriptions]

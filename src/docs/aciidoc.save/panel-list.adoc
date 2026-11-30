@@ -1,0 +1,4 @@
+= Standard Panels Reference
+
+= Overview
+List of standard panels provided with IzPack, such as HelloPanel, LicencePanel, TargetPanel, etc.

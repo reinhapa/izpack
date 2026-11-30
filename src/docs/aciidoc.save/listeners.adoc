@@ -1,0 +1,4 @@
+= Listeners
+
+= Overview
+Custom listeners allow execution of code at specific points during the installation process (e.g., before or after a panel, or after pack installation).

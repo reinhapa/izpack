@@ -1,0 +1,44 @@
+= Translating Packages in PacksPanel
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+Assuming a package is defined in `install.xml` as:
+
+[source,xml]
+----
+<pack name="Core" required="yes">
+    <description>The core files required for this application</description>
+    ...
+</pack>
+----
+
+The according name and description can be translated in the installer in the following way:
+
+. First, define a package translation file per language, for example German (`packsLang.xml_deu`):
++
+[source,xml]
+----
+<izpack:langpacks version="5.0" xmlns:izpack="http://izpack.org/langpacks">
+    <pack name="Core">
+        <description>Die Kerndateien für diese Anwendung</description>
+    </pack>
+</izpack:langpacks>
+----
+
+. Add the translation files as `packsLang.xml_<ISO3>` resources to the installation descriptor:
++
+[source,xml]
+----
+<resources>
+    <res id="packsLang.xml_deu" src="packsLang.xml_deu"/>
+</resources>
+----
+
+== See Also
+* xref:index.adoc[Index]
+* xref:use-cases.adoc[Use Cases]
+* xref:packs.adoc[Packs]
+* xref:dividing-panel-translations.adoc[Dividing panel translations to installation, update and uninstallation]

@@ -1,0 +1,24 @@
+= Use Cases
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+This page describes particular use cases which might come from a requirement for the installer.
+
+The intention is not to present complex installer projects, but to focus on separate tasks which you might meet when designing an IzPack installer.
+
+Each use case is discussed in a separate page.
+
+== See Also
+* xref:index.adoc[Index]
+* xref:setting-default-installation-directories.adoc[Setting Default Installation Directories]
+* xref:executing-a-java-class-with-processpanel.adoc[Executing a Java Class with ProcessPanel]
+* xref:overriding-built-in-translations.adoc[Overriding Built-in Translations]
+* xref:translating-the-installer-title.adoc[Translating the Installer Title]
+* xref:translating-packages-in-packspanel.adoc[Translating Packages in PacksPanel]
+* xref:dividing-panel-translations.adoc[Dividing panel translations to installation, update and uninstallation]
+* xref:validating-a-mssql-database-connection.adoc[Validating a MSSQL database connection]
+* xref:web-installers.adoc[Web Installers]
+* xref:sharing-resources-across-installers.adoc[Sharing Resources Across Installers]

@@ -1,0 +1,26 @@
+= Creating an IzPack Installation
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+This page describes the process of creating an IzPack installer.
+
+=== Writing an installation description
+
+In order to tell the compiler what, how and where to install an application, you need to create an installation description file.
+
+It is processed by the IzPack compiler to create the installer that can be run to install your application.
+
+For a more detailed description of this file see xref:installation-file.adoc[Installation File].
+
+=== Compiling the installation description
+
+The compiler reads the installation description and uses the information to find and transform the artifacts into the runnable installer. The compiler can be invoked from the command line, by Maven or by Ant.
+
+== See Also
+* xref:index.adoc[Index]
+* xref:installation-file.adoc[Installation File]
+* xref:writing-installation-descriptions.adoc[Writing Installation Descriptions]
+* xref:compiling-the-installation-description.adoc[Compiling the Installation Description]

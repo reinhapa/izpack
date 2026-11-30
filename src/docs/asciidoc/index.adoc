@@ -1,0 +1,562 @@
+:java-version: 21
+:izpack-version: 6.0.0-SNAPSHOT
+
+= IzPack Documentation
+:toc: left
+:toclevels: 3
+:sectnums:
+:source-highlighter: coderay
+
+Welcome to the IzPack documentation. This page is the single-entry reference for
+using and extending IzPack, organized into the sections below.
+
+This Documentation has been migrated from https://izpack.atlassian.net/wiki/spaces/IZPACK/pages/491528/IzPack+5
+
+== Creating an IzPack Installation
+
+This section covers how to define the structure and contents of an IzPack
+installer, including the installation descriptor, panels, packs, variables, and
+resources used to build a distributable installation.
+
+=== Writing an installation description
+To tell the compiler what, how, and where to install an application, you need to create an installation description file.
+
+It is processed by the IzPack compiler to create the installer that can be run to install your application.
+
+==== Structure
+
+An IzPack installation description is an XML file, consisting of the root element `<installation>` and a number of embedded elements that can be included.
+
+Example:
+
+
+
+===== Root element
+
+An IzPack installation description must always be embedded into the root element `<installation>`.
+
+Parameters:
+
+[cols="1,3,1"]
+|===
+|Attribute |Description |Required
+
+|`version`
+|Defines the version of the XML file layout and is used by the compiler to identify if it is capable of compiling the XML file correctly. This should be set to the lowest version of IzPack that will support the features used in the `install.xml` file. For a new project, this would typically be the latest released version.
+|yes
+|===
+
+===== Embedded elements
+
+There are a number of elements that can be included to describe the installation, such as `<info>`, `<guiprefs>`, `<locale>`, `<resources>`, `<variables>`, `<conditions>`, `<packs>`, `<panels>` and `<listeners>`. See xref:installation-file.adoc[Installation File] for a more detailed description.
+
+==== Concepts and Types
+
+There are a couple of common types that can be used in the installation description and in resource files, such as conditions, parsable files, and variable substitutors.
+
+
+
+=== Compiling the installation description
+The compiler reads the installation description and uses the information to find and transform the artifacts into the runnable installer. The compiler can be invoked from command line, by Maven, or by Ant.
+
+
+
+== Launching
+
+This section describes the mechanisms available for executing an IzPack
+installer, including the supported installation modes and how to start an
+installation on the target system.
+
+=== Installation Modes
+An IzPack installer supports several modes of launching, depending on the environment it is invoked in:
+
+==== Interactive Installations Providing a Swing GUI
+This is the default installer mode, when no command line parameters are given and there is a GUI available that Java AWT/Swing can attach to.
+
+This will used by most users on Windows, MacOSX, and Linux with an running X Server.
+
+Example of launching the installer in Swing mode:
+
+[source,bash]
+----
+java -jar installer.jar
+----
+
+==== Interactive Installations Providing in a Text Console
+This installer mode is launched using the command line option -console, or automatically when there is no running X Server available on Unix the Swing GUI can attach to.
+
+Example of launching the installer in Swing mode:
+[source,bash]
+----
+java -jar installer.jar -console
+----
+
+==== Unattended Installations Using Records of Previous Sessions
+When you conclude your installation with a FinishPanel, the user can save the data for an automatic installation. With this data, he will be able to run the same installation on another similar machine. In an environment where many computers need to be supported this can save a lot of time.
+
+Run the installation once on a machine and save your automatic installation data in auto-install.xml (that's just a sample). Then put this file in the same directory as the installer on another machine. Run it with:
+
+[source,bash]
+----
+java -jar installer.jar auto-install.xml
+----
+
+It reproduces the same installation again, applying all previous user inputs automatically. No interaction is required any longer.
+
+==== Unattended Installations Using Properties
+NOTE: This feature has been enhanced and replaced in IzPack 5.0.10 by the combined mode using variable default overrides, see Mixed Installation Mode Using Variable Defaults.
+
+IzPack installers can be executed replacing possible user inputs from properties, which can be given either in property files or directly specified on the command line.
+
+-  `-options-template <propsfile>`
+Generates an empty properties file template whose name is specified as <propsfile>. Does not install anything, but inserts all possible properties to be filled with particular values for an unattended installation, later.
+
+- `-options <propsfile>`
+Runs an unattended installation while reading the properties from the properties file specified in `<propsfile>`.
+
+- `-options-system`
+Runs an unattended installation using system properties given on the command line.
+
+- `-options-auto <propsfile>`
+Runs an unattended installation while reading the properties from the properties file specified in `<propsfile>` and overwriting them with particular system properties given on the command line.
+
+Examples:
+
+[source,bash]
+----
+java -jar myinstaller.jar -options-template myinstaller.properties
+----
+
+Generates a properties file myinstaller.properties with all user-changeable variables provided by my myinstaller. The property `INSTALL_PATH` is always exported. There will be only the property keys, the names are left empty and must be added manually.
+
+[source,bash]
+----
+java -jar myinstaller.jar -options myinstaller.properties
+----
+
+Executes an unattended installation replacing possible user inputs by the property values defined in the file myinstaller.properties. An empty template of the property file can be created for each compiled installer using `-options-template`.
+
+[source,bash]
+----
+java -DINSTALL_PATH=/opt/myplace -jar myinstaller.jar -options-system
+----
+
+Executes myinstaller in unattended mode in a UNIX console and forces the main installation path to be set to `/opt/myplace`.
+
+==== Mixed Installation Mode Using Variable Defaults
+NOTE: This feature has been introduced in IzPack 5.0.10.
+
+===== Introduction
+Before IzPack 5.0.10, for automated installations, the only reliable way had been providing an `auto-install.xml` as parameter to the installer.
+
+The main disadvantage of this method has been the recommendation of regenerating this file for each new installer version and repeat the installation session manually each time, before the `auto-install.xml` could be considered compatible against the dedicated installer.
+
+Especially those people having a framework on top of IzPack to build installers for similar applications, which share one and the same environment (database, application servers etc.) frequently use one the same parameters (IzPack variable names) repeatedly shared across installers based on this higher level framework.
+For this use case, auto-install.xml and the legacy automated mode is sometimes hardly handleable, because there is the need of generating a new auto-install.xml for each installer version and use (test) case, which results in a big number of different `auto-install.xml` files, which must be permanently maintained.
+
+The main intention of the installation mode described here is to provide default values for variables and automated installers from an external file, which override default variable values for all installation modes, GUI, console, and automated installations. Built-in defaults should act as fallback, if there are no default values in the provided external file.
+
+In the simplest way this can be a property file providing key-value pairs, which should override also built-in defaults. In addition to property files, this file is encoded in UTF-8 and can handle special include tags to make it possible to use cascaded files.
+
+Before 5.0.10, this behavior has been partly implemented with the `-options` option, but just for the console installer mode.
+
+One use case the new installation mode might be some kind of demo mode of an installer with prepared values for instance for the target path and a database connection, to make a presenter be able just to show mask contents without modifying them and thus avoid typos, and pressing just the Next key on each installer page. This can be good for instance to teach someone how your (complex) installer is used in a pre-tested target system and scenario.
+
+The main advantages of such a solution are:
+
+- dependency on a minimal set of parameters
+- sharing of default input parameters between different installers based on the same set of IzPack variables
+- reusability of the default input file across several versions, even if the panels have been restructured, renamed etc.
+- possibility of using input parameters for all three installation modes - GUI, console, and auto
+
+===== Input file format
+The input file used here is almost the same like a property file, thus containing key-value pairs.
+
+The differences to properties files are:
+
+- The default encoding is UTF-8 (instead of ISO-8859-1 in Java properties files).
+- IzPack variables can be used and are automatically resolved.
+- Special include tags can be used to arrange files in cascades.
+
+Lines with comments start on the # character.
+
+Files can be included by using the following syntax:
+
+- `<some_uri>` The file indicated by the URI must exist, otherwise the installer aborts.
+- `<?some_uri>` The file indicated by the URI is read if it exists. If it doesn't exist the installer ignores this tag.
+
+The term `some_uri` must be a valid URI as recognized by the JRE. Examples of valid URIs are:
+
+- `file:/home/foo/bar.defaults`
+- `file:${APP_NAME}.defaults`
+- `jar:file:defaults.zip!/${APP_NAME}.defaults` Read the defaults from within a JAR or ZIP file (including the installer jar itself).
+
+*Example:*
+Provided we have several applications sharing one and the same database server, application server, and JRE, we can define a cascaded structure of files:
+
+*global.defaults*
+[source,properties,subs="attributes"]
+----
+root.dir=/usr/local/BigFatCompany
+#Application server
+appsrv.host=localhost
+appsrv.port=8080
+appsrv.username=admin
+appsrv.password=whoKnows?
+#Database
+db.family=oracle
+db.host=demodb
+db.port=1521
+db.sid=ALL_APPS_INSTANCE
+db.admin.user=system
+db.admin.password=whoCares?
+#Java runtime
+jre.path=/usr/java/jdk{java-version}
+<file:${APP_NAME}.defaults>
+----
+
+Provided that `${APP_NAME}` from the installer itself resolves to MyFirstApp we can optionally use an included file:
+
+*MyFirstApp.defaults*
+[source,properties]
+----
+INSTALL_PATH=${root.dir}/FirstApp
+
+db.schema=firstapp
+db.user=user1
+db.password=pass1
+----
+
+===== Enhancements since IzPack 5.1.0:
+There is a special comment block parsed for defining value mappers directly in one and the same file.
+
+All comments between the special comment tags BEGIN MAP and END MAP are interpreted as value mapper classes, for changing the resulting value the installer uses as effective variable override instead of the plain one from the file. The number of mappers between these two lines is unlimited, and if there are more than one, they will be applied like a filter chain - the output of the previous one is used as input for the next one.
+
+*Example*
+[source,properties]
+----
+# BEGIN MAP
+# com.my_company.installer.data.InternalPasswordMapper
+# END MAP
+db.password=D5%3gh/p?gg
+----
+
+The according mappers must implement the `com.izforge.izpack.api.data.VariableMapper` interface.
+
+===== Scope of defaults
+There is a simple behavior in the scope of keys defined in the input file described before - the last definition in the sequence of reading in a set of defaults files "wins".
+
+This means especially that you can override one and the same parameter key in an included input file in case you add the include definition at the end. This is very useful if you want to define a global defaults file for a set of installers, and want to override a certain value (for instance the target installation directory) in an imported defaults file just for a dedicated application. You can make this highly dynamical because the include definition supports variable substitution, see the above example `<file:${APP_NAME}.defaults>`.
+
+===== Usage
+For passing default overrides to the installer there is always one file path argument given to the installer. To cascade more than one file, include a set of plain files or files extracted from a ZIP/JAR (described above).
+
+To use the new installation mode the following syntax can be used:
+
+[source,bash]
+----
+java -jar <installer_jar_file> -defaults-file <defaults_file> [-auto]
+----
+
+An alternative of passing the defaults file to the installer is naming the defaults file like the installer jar file, but replacing the suffix (for example .jar) by the suffix .defaults. If this file is in the same directory like the installer jar file and the `-defaults-file` parameter isn't used, it is automatically used here.
+
+The optional parameter -auto indicates to run the installer in unattended console mode.
+
+If used without `-auto`, the according interactive, either GUI or console mode is used, and panels showing user input fields use the default values found in the file, if they can be found there. An exception is in the UserInputPanel, if the set attribute is used on a user input fields, which always overrides the initial value shown in the according field.
+
+=== Getting Debug Information from Running IzPack Installers
+==== Debug
+By setting the java property DEBUG to true
+
+[source,bash]
+----
+java -DDEBUG=true -jar installer.jar
+----
+
+you get detailed log messages about
+
+- conditions
+- dynamic variables
+- unpacking (or skipping) of files
+- ...
+
+==== Stacktrace
+The property STACKTRACE
+
+[source,bash]
+----
+java -DSTACKTRACE=true -jar installer.jar
+----
+
+does provide the stacktrace of an exception and their causes instead of a simple "something has gone wrong" messages.
+
+(Some failure situations like "no space left on the target device" should be handled better in future)
+
+==== Trace
+The property TRACE
+
+[source,bash]
+----
+java -DTRACE=true -jar installer.jar
+----
+
+does add a debug-frame on the right side of the installer window, where you can watch conditions and variables. Variables can also be changed.
+
+When the installer description contains a modifier showDebugWindow=true
+
+[source,xml]
+----
+<guiprefs>
+  <modifier key="showDebugWindow" value="true"/>
+</guiprefs>
+----
+
+the debug-frame is shown in a separate window.
+
+=== Debugging uninstallers generated by IzPack
+If the execution of an Uninstaller.jar generated by an IzPack installer fails, there is not so much information except an return code logged to the console.
+
+To get the reason for an uninstallation problem try this:
+
+- Extract the Uninstaller.jar into a temporary location, for example $HOME/yourtemp/.
+- Run the following command after extracting the jar (example):
+
+[source,bash]
+----
+java -classpath $HOME/yourtemp -Dself.mod.base=$HOME/yourtemp -Dself.mod.jar=/some/other/path/Uninstall.jar -Dself.mod.class=com.izforge.izpack.uninstaller.Uninstaller -Dself.mod.method=consoleUninstall -Dself.mod.phase=3 com.izforge.izpack.util.SelfModifier -DSTACKTRACE=true -c –f
+----
+
+This should give you more detailed information about what happened.
+
+== Logging
+NOTE: The following information is valid for IzPack versions >= 5.1.0, where the logging behavior has been consolidated.
+
+=== Introduction
+IzPack installers use https://docs.oracle.com/en/java/javase/{java-version}/docs/api/java.logging/java/util/logging/package-summary.html[Java Logging] for logging any information. If you want to customize it you should be familar with it, otherwise there is a good description of its principles in Oracle's https://docs.oracle.com/pls/topic/lookup?ctx=javase{java-version}&id=logging_overview[Java Logging Overview].
+
+Without any explicit specification on the command line or in the `install.xml` itself, an installer logs to the console at the given log level. For this purpose it associates a default Java ConsoleHandler combined with a built-in formatter not being that messy like the JRE's SimpleFormatter. The log level to limit the output to depends on whether you set IzPack to debug mode by adding the command line option `-debug` (or the `-DDEBUG=true` JVM option for IzPack versions < 5.1.0). If the installer runs in debug mode the Java Logging level for the root logger is set to _FINE_ by default globally. By default, it is _INFO_ otherwise.
+
+The IzPack logging settings affect also custom implementations and built-in listeners, since IzPack reconfigures the Java root logger by default for its purposes (unless the `java.util.logging.config.file` or `java.util.logging.config.class` JVM properties are set, see below).
+
+The output of Ant builds in `AntActionInstallerListener` is also caught to the log If overridden in an `<antaction>` to log to a file dedicated to the specific action, this override happens now _additionally_ to the default IzPack logging approach. So there may appear the same output of Ant builds in two files, just with differences in formatting.
+
+On the console, there are just shown the plain log messages, without any prefixes per line (like timestamp or message level). An exception are the message levels _WARNING_ and _SEVERE_, which are always prepended to better inform the user in the terminal in case of irregularities.
+
+IzPack has been enhanced by the possibility of logging to files natively, either triggered from the command line or by a special section in `install.xml`.
+
+Beyond the built-in logging mechanisms for console and file output there can be override the Java Logging configuration, handlers, formatters, and their configuration at each desired Java package hierarchy you may add to an external configuration file, which can be passed as JVM command line option (standard approach of the https://docs.oracle.com/en/java/javase/{java-version}/docs/api/java.logging/java/util/logging/LogManager.html[LogManager API]) or at compile time in the installer descriptor.
+
+Here is what an example installer logs by default to the console when without custom logging:
+
+[source,bash,subs="attributes"]
+----
+> /usr/java/jdk{java-version}/bin/java -jar installer.jar -trace -stacktrace
+Command line arguments: -trace -stacktrace
+====================
+Installation started
+Framework: {izpack-version}-4f718 (IzPack)
+Platform: suse_linux,version=4.9.9-1-default,arch=x64,symbolicName=null,javaVersion={java-version}
+Installation finished
+----
+
+If you wish to add debug information to the log of the IzPack installer implementation, you can add the -debug command line option, which will result in a very messy output with information for installer developers to analyze issues.
+
+[source,bash,subs="attributes"]
+----
+> /usr/java/jdk{java-version}/bin/java -DDEBUG=true -jar installer.jar
+Command line arguments: -trace -stacktrace
+====================
+Installation started
+Framework: {izpack-version}-4f718 (IzPack)
+Platform: suse_linux,version=4.9.9-1-default,arch=x64,symbolicName=null,javaVersion={java-version}
+Detected platform: suse_linux,version=4.9.8-1-default,arch=x64,symbolicName=null,javaVersion={java-version}
+Dynamic variable 'APP_NAME' set to 'My Great Application'
+...
+Installation finished
+----
+
+=== Setting up logging
+Logging of an IzPack installer can be done at three different levels, the latter approach overrides the previous one each time:
+
+- defining a `<logging>` section in install.xml,
+- defining a log file by adding `-logfile <path>` to the command line (optionally enhanced by `-debug`, `-trace` or `-stacktrace`),
+- configuring own handlers and/or formatters by making usage of the full Java Logging API.
+
+==== Compile-time log configuration in the installer
+IzPack 5.1.0 introduces several options to configure file logging in the installation descriptor (`install.xml`).
+
+These settings are activated right before the InstallPanel triggers the first pre-installation action in queue. Therefore, there can be used unresolved IzPack variables, in the log file paths as well as in all configuration options for handlers and formatters. A path to a log file is normalized at file name level before applying, which means there can be used. File name parts, for example, `${INSTALL_PATH}/../install_logs`, which can be immediately used to create a log file in an existing directory beside of  the target installation directory of the application `${INSTALL_PATH}` even if `${INSTALL_PATH}` still hasn't been created, which is the case in all beforePack installer listener actions (before unpacking).
+
+The configuration below does _not_ apply for log entries triggered by input panels activated before InstallPanel appears.
+
+One of them is to redirect all the output of the Java root logger including the Ant builds triggered by AntActionInstallerListener to one single log file:
+
+*Syntax*
+
+[source,xml]
+----
+<logging>
+  <log-file pattern="${logging.file}" append="true" ... />
+</logging>
+----
+
+The `<logging>` element accepts the following attributes:
+
+[cols="10,~,20,15"]
+|===
+|Attribute name |Description |Allowed values |Dfault
+
+|`level`
+|Specifies the global logging level for console logging.
+In general there are logged just messages with the same or higher priority than the level specified.
+The level _SEVERE_ has the highest priority, _FINEST_ the lowest one.
+
+The value _OFF_ mutes the output to the console.
+|`OFF` \| `SEVERE` \| `WARNING` \| `INFO` \| `CONFIG` \| `FINE` \| `FINER` \| `FINEST` \| `ALL`
+|`INFO`
+|===
+
+The above definition of a `<log-file>` supports all configuration options of https://docs.oracle.com/en/java/javase/{java-version}/docs/api/java.logging/java/util/logging/FileHandler.html[java.util.logging.FileHandler] as attributes, in particular:
+
+[cols="10,~,20,15"]
+|===
+|Attribute name |Description |Allowed values |Dfault
+
+|`pattern`
+a|Pattern for generating the output file name.
+See the https://docs.oracle.com/en/java/javase/{java-version}/docs/api/java.logging/java/util/logging/FileHandler.html[FileHandler API] for details on how a pattern can be designed.
+IzPack variables are resolved.
+The parent directory of the log file must exist, otherwise the installer will fail.
+The log file will be created automatically if it doesn't exist at the time the first log entry should be written
+
+NOTE: According to the FileHandler API the percent '%' sign is used as an escape character for different special components that will be replaced at runtime. If you want to user a percent sign as static part of the path name use a double percent sign ("%%") to get it to that place in the name.
+
+|Valid path to log file name.
+The file name is normalized as much as possible.
+|`%h/java%u.log`
+
+|`level`
+|Specifies the logging level.
+In general there are logged just messages with the same or higher priority than the level specified.
+The level _SEVERE_ has the highest priority, _FINEST_ the lowest one.
+
+This level overrides the global level defined above.
+
+Example: If the global logging level is set to _OFF_ and the file logging level to _INFO_, the installer logs just to the file.
+|`OFF` \| `SEVERE` \| `WARNING` \| `INFO` \| `CONFIG` \| `FINE` \| `FINER` \| `FINEST` \| `ALL`
+|`INFO`
+
+|`filter`
+|Specifies the name of a Filter class to use (defaults to no Filter).
+|Fully qualified Java class name.
+|(no filter)
+
+|`encoding`
+|The name of the character set encoding to use.
+|Valid Java character set name.
+Example: like `UTF-8`
+|(platform encoding)
+
+|`limit`
+|Specifies an approximate maximum amount to write (in bytes) to any one file.
+If this is zero, then there is no limit.
+|Integer value >= 0
+|(no limit)
+
+|`count`
+|Specifies how many output files to cycle through.
+This allows you to maintain a limited number of log file archives with a maximum size specified by the `limit` attribute (rolling log files).
+|Integer value >= 1
+|`1`
+
+|`append`
+|Specifies whether the FileHandler should append onto any existing files.
+|`true` \| `false`
+|`false`
+
+|`mkdirs`
+a|Specifies whether the installer should recursively create the parent directory of the log file specified by the pattern attribute.
+
+NOTE: This attribute is not part of the https://docs.oracle.com/en/java/javase/{java-version}/docs/api/java.logging/java/util/logging/FileHandler.html[FileHandler API] and is hidden to the FileHandler configuration. IzPack handles it before the according FileHandler-based Java Logger gets activated.
+
+|`true` \| `false`
+|`false`
+|===
+
+Alternatively, to savor the full flavor of Java Logging there can be passed a configuration properties file. This allows the user to define his/her own set of handlers and formatters on different Java package levels. For example, there might be used different log files for IZPack and for a business implementation plugging in to IzPack.
+
+*Syntax*
+[source,xml]
+----
+<logging>
+  <configuration-file>${logging.config.file}</configuration-file>
+</logging>
+----
+
+There can be used just one of the above options in one installer definition, either `<log-file>` or `<configuration-file>`. The compiler will not allow you to mix them.
+
+==== Explicitly logging to a file at runtime
+The installer can easily log immediately to a file without any compile-time configuration by simply adding the installer command line option `-logfile <log_file_path>`.
+
+This will redirect the complete logging output to the specified file.
+
+This approach logs immediately when the installer starts and overrides all the above approach of compile time configuration.
+
+The parent directory of the log file must exist, otherwise the installer will fail.
+The log file will be created automatically if it doesn't exist at the time the first log entry should be written.
+
+*Example log file contents*
+[source,subs="attributes"]
+----
+2017.02.16 15:07:22 INFO: Command line arguments: -logfile x.log
+2017.02.16 15:07:27 INFO: ====================
+2017.02.16 15:07:27 INFO: Installation started
+2017.02.16 15:07:27 INFO: Framework: {izpack-version}-4f718 (IzPack)
+2017.02.16 15:07:27 INFO: Platform: suse_linux,version=4.9.9-1-default,arch=x64,symbolicName=null,javaVersion={java-version}
+2017.02.16 15:07:27 INFO: Installation finished
+----
+
+==== Passing full Java Logging parameters at runtime
+The next alternative, is passing a logging configuration file as system property to the JVM calling the installer.
+
+This approach logs immediately when the installer starts and overrides all the above approaches.
+
+To activate the contents of a configuration file add its path to the command line as value of the system property java.util.logging.config.file, for example by using the following command line parameter:
+
+[source,bash]
+----
+-Djava.util.logging.config.file=/home/rkrell/logging.properties
+----
+
+The following example simulates IzPack's default logging behavior:
+
+[source,properties]
+----
+# Global logging properties.
+# ------------------------------------------
+
+# The set of handlers to be loaded upon startup.
+# Comma-separated list of class names.
+handlers = java.util.logging.ConsoleHandler
+
+# The IzPack ConsoleFormatter implementation overrides the log level automatically depending on whether we are in debug mode (command line option -debug)
+java.util.logging.ConsoleHandler.formatter = com.izforge.izpack.logging.ConsoleFormatter
+----
+
+You can also log to files, sockets, and other resources, see the appropriate handler implementation and their dedicated configuration for more details.
+
+There might be used own custom handlers for writing the log to a database or to a log collector web service, no limits here.
+
+Alternatively, to `java.util.logging.config.file` there can be also passed the system property `java.util.logging.config.class`, for example, by using the following command line parameter:
+
+[source,bash]
+----
+-Djava.util.logging.config.class=com.my.company.LogConfiguration
+----
+
+For general information about how to use these two JVM system properties, see the https://docs.oracle.com/en/java/javase/{java-version}/docs/api/java.logging/java/util/logging/LogManager.html[LogManager API] specification.
+
+
+== Extending IzPack
+This section describes how to extend IzPack with custom panels, listeners, and
+actions, allowing the installer to be tailored to project-specific needs.

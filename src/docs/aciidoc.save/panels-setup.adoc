@@ -1,0 +1,4 @@
+= Panels
+
+= Overview
+Panels define the user interface steps of the installation process.

@@ -1,0 +1,17 @@
+= Documentation Title
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+Short description of the topic.
+
+== Examples
+[source,java]
+----
+include::{projectdir}/izpack-api/src/main/java/com/izforge/izpack/api/Adaptable.java[tag=snippet]
+----
+
+== See Also
+* xref:index.adoc[Index]

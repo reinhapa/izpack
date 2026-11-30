@@ -1,0 +1,4 @@
+= Installation File
+
+= Overview
+The installation file (typically named 'install.xml') is the central configuration file for an IzPack installer.

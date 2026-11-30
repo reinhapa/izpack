@@ -1,0 +1,15 @@
+= Sharing Resources Across Installers
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+You can use the Maven Remote Resources Plugin to share resources across multiple IzPack installer projects.
+
+For example, a file such as `readme.txt` can be shared by two installers (`installer1` and `installer2`) by packaging it as a remote resource in a separate artifact and consuming it from both installer projects' builds.
+
+== See Also
+* xref:index.adoc[Index]
+* xref:use-cases.adoc[Use Cases]
+* xref:resources.adoc[Resources]

@@ -1,0 +1,22 @@
+= Extending IzPack
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+
+Generally, an IzPack installation procedure is separated into several steps:
+
+* *Parameter Collection* -- In this phase, target system-specific information needed for the installation process is collected. Typically this is done by typing all needed data into one or more panels, if a GUI is used, or automatically by reading the data from a config file.
+* *Actions* -- If all needed information is collected, the action phase executes. During this step the state of the local machine is changed, e.g. files are copied to the installation destination or some shortcuts are registered.
+* *Reporting* -- The reporting phase is normally represented by a panel that reports the result state of an installation.
+
+An IzPack installer can be customized by a developer in two different manners:
+
+* *Custom Panels* -- Own panels can be imported as classes, which provide certain actions.
+* *Custom Action Listeners* -- Invisible custom actions can be imported as classes, which provide certain actions based on a description.
+
+== See Also
+* xref:index.adoc[Index]
+* xref:listeners.adoc[Listeners]

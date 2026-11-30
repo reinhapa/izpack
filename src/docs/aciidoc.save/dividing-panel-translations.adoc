@@ -1,0 +1,19 @@
+= Dividing panel translations to installation, update and uninstallation
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+A user-defined update and uninstallation is not a standard use case in IzPack. It can mostly be controlled either by choosing different packs for installation, update and uninstallation, or by using dedicated conditions depending on whether a previous installation has been found, or on what the user has chosen.
+
+There is still the remaining problem of the "static" translations for the label texts at the `InstallPanel` and `FinishPanel`. This can be solved in a fairly easy way:
+
+* Separate the panel definitions of `InstallPanel` and `FinishPanel` depending on conditions, and add custom language packs for the according translations.
+* Override dedicated built-in translations (see xref:overriding-built-in-translations.adoc[Overriding Built-in Translations]).
+
+== See Also
+* xref:index.adoc[Index]
+* xref:use-cases.adoc[Use Cases]
+* xref:translating-packages-in-packspanel.adoc[Translating Packages in PacksPanel]
+* xref:overriding-built-in-translations.adoc[Overriding Built-in Translations]

@@ -1,0 +1,13 @@
+= Validating a MSSQL database connection
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+In the `UserInputSpec.xml` resource, define a panel containing the main input fields for a MSSQL database connection, containing several field validators to directly verify the user input of each single input field (host, port, database name, user and password).
+
+== See Also
+* xref:index.adoc[Index]
+* xref:use-cases.adoc[Use Cases]
+* xref:panel-list.adoc[Standard Panels Reference]

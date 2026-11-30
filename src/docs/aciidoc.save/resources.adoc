@@ -1,0 +1,4 @@
+= Resources
+
+= Overview
+Resources are external files used by the installer, such as images, license files, or custom scripts.

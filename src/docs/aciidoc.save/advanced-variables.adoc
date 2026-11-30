@@ -1,0 +1,4 @@
+= Advanced Variables
+
+= Overview
+Details on using dynamic variables, global variables, and variable resolution order.

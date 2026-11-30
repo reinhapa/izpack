@@ -1,0 +1,32 @@
+= Upgrading Existing Installers from IzPack 4.x to 5.0
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+This page lists the main changes to be aware of when porting an installer project from IzPack 4.x to 5.0.
+
+== IzPack Maven Plugin
+Release 5.0 of IzPack introduces a new implementation of the `izpack-maven-plugin`. In contrast to the 4.x documentation, an explicit dependency on the `izpack-standalone-compiler` is no longer needed.
+
+NOTE: The configuration parameters and their default values have drastically changed, so if you want to port your current Maven build script, consult the mojo class from the source tree for the current parameters.
+
+== IzPack XML-Schemas
+The `install.xml` schema has evolved between IzPack 4.x and 5.0; existing installation descriptors should be validated against the current schema version and updated where elements or attributes have been renamed, removed, or restructured.
+
+== Custom language packs
+When porting custom language packs (`CustomLangPack.xml_<ISO3>`) from 4.x installations, reference them as resources in `install.xml`, for example:
+
+[source,xml]
+----
+<resources>
+    <res id="CustomLangPack.xml_eng" src="i18n/customLangPack.xml_eng"/>
+</resources>
+----
+
+See also xref:overriding-built-in-translations.adoc[Overriding Built-in Translations] and xref:translating-the-installer-title.adoc[Translating the Installer Title] for related customization options.
+
+== See Also
+* xref:index.adoc[Index]
+* xref:upgrading.adoc[Upgrading Existing Installers From Previous Versions]

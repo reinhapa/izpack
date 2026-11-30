@@ -1,0 +1,32 @@
+= Translating the Installer Title
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+It is possible to use an alternative frame title. Normally the title has the form `"IzPack - Installation of " + $APP_NAME` (or the according default translation). If the langpack key `installer.reversetitle` is defined, the value of that key will be used instead of the key `installer.title`.
+
+== Example
+
+Add to `<ISO3>.xml` or `CustomLangpack.xml_<ISO3>`:
+
+[source,xml]
+----
+<str id="installer.reversetitle" txt="$APP_NAME - Installation"/>
+----
+
+Add a reference to the custom lang pack in the `<resources>` section of `install.xml`:
+
+[source,xml]
+----
+<resources>
+    ...
+    <res id="CustomLangPack.xml_eng" src="i18n/customLangPack.xml_eng"/>
+</resources>
+----
+
+== See Also
+* xref:index.adoc[Index]
+* xref:use-cases.adoc[Use Cases]
+* xref:overriding-built-in-translations.adoc[Overriding Built-in Translations]

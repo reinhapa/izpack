@@ -1,0 +1,4 @@
+= Variables
+
+= Overview
+Variables allow for dynamic configuration and user-defined settings within the installer.

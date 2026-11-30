@@ -1,0 +1,47 @@
+= Web Installers
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+The web installers feature allows users to download a small initial installer that does not contain the files to install. These files are downloaded from an HTTP server of your choice, like Apache HTTPD. If the installer contains many optional packs, this facility can save resources.
+
+The principle is easy: people download a small JAR file containing the installer, they launch it and choose their packages. Then the installer retrieves the required packages containing the files to install from individual JAR files located on a server, only downloading those required.
+
+== Creating a web installer
+
+To create a web installer, add the nested `<webdir>` element to the `<info>` section, referring to a valid URL. The contained text must be a valid, fully qualified URL referring to a directory on the web server.
+
+[source,xml]
+----
+<info>
+    <webdir>http://myserver.example.com/mypacks</webdir>
+</info>
+----
+
+By default, the compiler will create a standard installer even if `webdir` is specified. The web installer can be generated with the `web` option.
+
+=== Maven
+In Maven, set the `<kind>` configuration option to `web` to activate this feature.
+
+=== Ant
+For the Ant build, the `installerType` attribute must be set to `web` for this purpose.
+
+=== Command line
+Pass the appropriate kind option to the standalone compiler to generate a web installer.
+
+All these variants of compiling will generate a JAR for each pack and an installer JAR.
+
+== Deploying
+
+The pack JARs must be copied to the directory the URL in `webdir` is referring to on the HTTP server. The generated installer is configured as a web installer and will download those packs if necessary.
+
+NOTE: When installing, if the user is behind a firewall, attempting to download the JAR files may fail. If this happens, the user will be prompted to enter the host name and port of their firewall.
+
+You may password-protect the files using mechanisms provided by your web server; IzPack will prompt for a password at install time, when required.
+
+== See Also
+* xref:index.adoc[Index]
+* xref:use-cases.adoc[Use Cases]
+* xref:packs.adoc[Packs]

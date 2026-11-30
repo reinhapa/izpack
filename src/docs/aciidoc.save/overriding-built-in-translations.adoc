@@ -1,0 +1,74 @@
+= Overriding Built-in Translations
+
+:author: IzPack Contributor
+:revnumber: 1.0
+:revdate: 2026-11-30
+
+== Overview
+IzPack supports many languages out of the box. If a country or language is not supported, the following instructions can be used to add a new one.
+
+== Background
+In IzPack, language packs are identified by a 3 character ISO country or language code. Country codes are converted to lowercase.
+
+Country codes are used in preference to language codes. This is to handle the case where a language variation is spoken for which there is no ISO language code, e.g. Portuguese and Brazilian Portuguese — these must be specified using `prt` and `bra` respectively.
+
+Each language pack must have a corresponding resource file located at:
+
+[source]
+----
+com/izforge/izpack/bin/langpacks/installer/<ISO3>.xml
+----
+
+There must also be a flag resource located at:
+
+[source]
+----
+com/izforge/izpack/bin/langpacks/flags/<ISO3>.gif
+----
+
+For example, the English language pack is used for all English speaking countries, and uses the `eng` ISO language code. It has the following resources:
+
+* `com/izforge/izpack/bin/langpacks/installer/eng.xml`
+* `com/izforge/izpack/bin/langpacks/flags/eng.gif`
+
+== Adding a language pack
+To add a country specific variant of the English language pack, e.g. for Australia:
+
+. Create the langpack resource in `com/izforge/izpack/bin/langpacks/installer/aus.xml`. This can be derived from the English language pack (`eng.xml`) in the `izpack-core` module resources.
+. Create a flag resource in `com/izforge/izpack/bin/langpacks/flags/aus.gif`.
+. Create a JAR (e.g. `myjar`) containing these resources.
+. Reference the JAR from the `izpack-maven-plugin` configuration so it can locate the resources:
++
+[source,xml]
+----
+<plugin>
+    <groupId>org.codehaus.izpack</groupId>
+    <artifactId>izpack-maven-plugin</artifactId>
+    <version>5.0.0-rc1-SNAPSHOT</version>
+    <configuration>
+        <installFile>${staging.dir}/install.xml</installFile>
+        <baseDir>${staging.dir}</baseDir>
+    </configuration>
+    <executions>
+        <execution>
+            <id>installer</id>
+            <phase>package</phase>
+            <goals>
+                <goal>izpack</goal>
+            </goals>
+        </execution>
+    </executions>
+    <dependencies>
+        <dependency>
+            <groupId>com.mystuff</groupId>
+            <artifactId>myjar</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
+</plugin>
+----
+
+== See Also
+* xref:index.adoc[Index]
+* xref:use-cases.adoc[Use Cases]
+* xref:translating-the-installer-title.adoc[Translating the Installer Title]
